@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora con Conversión de Divisas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .display {
+            background: #f5f5f5;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: right;
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+            min-height: 60px;
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+
+        .currency-conversion {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .currency-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .currency-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .currency-label {
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .currency-value {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 8px 12px;
+            font-size: 16px;
+            color: #333;
+            font-weight: 600;
+            min-width: 150px;
+            text-align: right;
+        }
+
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-number {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-number:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        .btn-number:active {
+            transform: translateY(0);
+        }
+
+        .btn-operator {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-operator:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-operator:active {
+            transform: translateY(0);
+        }
+
+        .btn-equals {
+            background: #48bb78;
+            color: white;
+            grid-column: span 2;
+        }
+
+        .btn-equals:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+        }
+
+        .btn-equals:active {
+            transform: translateY(0);
+        }
+
+        .btn-clear {
+            background: #f56565;
+            color: white;
+            grid-column: span 2;
+        }
+
+        .btn-clear:hover {
+            background: #e53e3e;
+            transform: translateY(-2px);
+        }
+
+        .btn-clear:active {
+            transform: translateY(0);
+        }
+
+        .btn-delete {
+            background: #ed8936;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #dd6b20;
+            transform: translateY(-2px);
+        }
+
+        .btn-delete:active {
+            transform: translateY(0);
+        }
+
+        .exchange-rates {
+            background: #f0f4ff;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+            margin-top: 20px;
+            border: 1px solid #ddd;
+        }
+
+        .exchange-rates p {
+            margin-bottom: 8px;
+        }
+
+        .exchange-rates input {
+            width: 80px;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin: 0 5px;
+            text-align: center;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+
+            .display {
+                font-size: 28px;
+            }
+
+            button {
+                padding: 15px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧮 Calculadora</h1>
+        <p class="subtitle">Con conversión de divisas</p>
+
+        <div class="display" id="display">0</div>
+
+        <div class="currency-conversion">
+            <div class="currency-row">
+                <span class="currency-label">💵 Dólares USD</span>
+                <div class="currency-value" id="dollarValue">0.00</div>
+            </div>
+            <div class="currency-row">
+                <span class="currency-label">💶 Euros EUR</span>
+                <div class="currency-value" id="euroValue">0.00</div>
+            </div>
+        </div>
+
+        <div class="buttons-grid">
+            <button class="btn-clear" onclick="clearDisplay()">C</button>
+            <button class="btn-delete" onclick="deleteLastChar()">DEL</button>
+            <button class="btn-operator" onclick="appendOperator('/')">÷</button>
+            <button class="btn-operator" onclick="appendOperator('*')">×</button>
+
+            <button class="btn-number" onclick="appendNumber('7')">7</button>
+            <button class="btn-number" onclick="appendNumber('8')">8</button>
+            <button class="btn-number" onclick="appendNumber('9')">9</button>
+            <button class="btn-operator" onclick="appendOperator('-')">−</button>
+
+            <button class="btn-number" onclick="appendNumber('4')">4</button>
+            <button class="btn-number" onclick="appendNumber('5')">5</button>
+            <button class="btn-number" onclick="appendNumber('6')">6</button>
+            <button class="btn-operator" onclick="appendOperator('+')">+</button>
+
+            <button class="btn-number" onclick="appendNumber('1')">1</button>
+            <button class="btn-number" onclick="appendNumber('2')">2</button>
+            <button class="btn-number" onclick="appendNumber('3')">3</button>
+            <button class="btn-operator" onclick="appendOperator('.')" style="grid-column: span 1;">.</button>
+
+            <button class="btn-number" onclick="appendNumber('0')" style="grid-column: span 2;">0</button>
+            <button class="btn-equals" onclick="calculate()">=</button>
+        </div>
+
+        <div class="exchange-rates">
+            <p><strong>Tasas de Cambio</strong></p>
+            <div>
+                <label>1 USD = <input type="number" id="usdRate" value="1" min="0.01" step="0.01" onchange="updateConversion()"></label>
+            </div>
+            <div style="margin-top: 10px;">
+                <label>1 EUR = <input type="number" id="eurRate" value="1.08" min="0.01" step="0.01" onchange="updateConversion()"></label>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let display = document.getElementById('display');
+        let dollarDisplay = document.getElementById('dollarValue');
+        let euroDisplay = document.getElementById('euroValue');
+        let usdRateInput = document.getElementById('usdRate');
+        let eurRateInput = document.getElementById('eurRate');
+
+        let currentInput = '0';
+        let previousInput = '';
+        let operator = '';
+        let shouldResetDisplay = false;
+
+        function appendNumber(num) {
+            if (shouldResetDisplay) {
+                currentInput = num;
+                shouldResetDisplay = false;
+            } else {
+                if (currentInput === '0' && num !== '.') {
+                    currentInput = num;
+                } else if (num === '.' && currentInput.includes('.')) {
+                    return;
+                } else {
+                    currentInput += num;
+                }
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(op) {
+            if (operator && !shouldResetDisplay) {
+                calculate();
+            }
+            previousInput = currentInput;
+            operator = op;
+            shouldResetDisplay = true;
+        }
+
+        function calculate() {
+            if (!operator || !previousInput) return;
+
+            let result;
+            const prev = parseFloat(previousInput);
+            const current = parseFloat(currentInput);
+
+            switch (operator) {
+                case '+':
+                    result = prev + current;
+                    break;
+                case '-':
+                    result = prev - current;
+                    break;
+                case '*':
+                    result = prev * current;
+                    break;
+                case '/':
+                    result = current !== 0 ? prev / current : 0;
+                    break;
+                default:
+                    return;
+            }
+
+            currentInput = result.toString();
+            operator = '';
+            previousInput = '';
+            shouldResetDisplay = true;
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            currentInput = '0';
+            previousInput = '';
+            operator = '';
+            shouldResetDisplay = false;
+            updateDisplay();
+        }
+
+        function deleteLastChar() {
+            if (currentInput.length > 1) {
+                currentInput = currentInput.slice(0, -1);
+            } else {
+                currentInput = '0';
+            }
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            display.textContent = currentInput;
+            updateConversion();
+        }
+
+        function updateConversion() {
+            const value = parseFloat(currentInput) || 0;
+            const usdRate = parseFloat(usdRateInput.value) || 1;
+            const eurRate = parseFloat(eurRateInput.value) || 1.08;
+
+            const dollars = (value / usdRate).toFixed(2);
+            const euros = (value / eurRate).toFixed(2);
+
+            dollarDisplay.textContent = '$' + parseFloat(dollars).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            euroDisplay.textContent = '€' + parseFloat(euros).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // Inicializar
+        updateDisplay();
+    </script>
+</body>
+</html>
